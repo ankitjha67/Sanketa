@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.ConsumerIrManager
+import android.media.MediaRouter
 import android.media.projection.MediaProjectionManager
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -180,6 +181,36 @@ class MainActivity : FlutterActivity() {
                                 result.success(false)
                             }
                         }
+                    }
+                    "discoverDisplays" -> {
+                        val router = getSystemService(Context.MEDIA_ROUTER_SERVICE) as? MediaRouter
+                        if (router == null) {
+                            result.success(emptyList<Map<String, Any?>>())
+                            return@setMethodCallHandler
+                        }
+                        val routes = mutableListOf<Map<String, Any?>>()
+                        val count = router.routeCount
+                        for (i in 0 until count) {
+                            val route = router.getRouteAt(i)
+                            if (route == router.defaultRoute) continue
+                            val types = route.supportedTypes
+                            val isLiveVideo = (types and MediaRouter.ROUTE_TYPE_LIVE_VIDEO) != 0
+                            val isLiveAudio = (types and MediaRouter.ROUTE_TYPE_LIVE_AUDIO) != 0
+                            val isRemote = (types and MediaRouter.ROUTE_TYPE_USER) != 0
+                            if (!isLiveVideo && !isRemote) continue
+                            routes.add(mapOf(
+                                "name" to (route.name?.toString() ?: "Unknown Display"),
+                                "description" to (route.description?.toString()),
+                                "isLiveVideo" to isLiveVideo,
+                                "isLiveAudio" to isLiveAudio,
+                                "isEnabled" to route.isEnabled,
+                                "isConnecting" to route.isConnecting,
+                                "isSelected" to (router.getSelectedRoute(MediaRouter.ROUTE_TYPE_LIVE_VIDEO) == route),
+                                "volume" to route.volume,
+                                "maxVolume" to route.volumeMax,
+                            ))
+                        }
+                        result.success(routes)
                     }
                     "stopMirror" -> {
                         ScreenMirrorService.stop(this)

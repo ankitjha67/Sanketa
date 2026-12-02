@@ -83,4 +83,51 @@ class ScreenMirrorBridge {
       // Best-effort.
     }
   }
+
+  Future<List<MiracastDisplay>> discoverDisplays() async {
+    try {
+      final result = await _channel.invokeListMethod<Map>('discoverDisplays');
+      if (result == null) return [];
+      return result.map((m) {
+        final map = Map<String, dynamic>.from(m);
+        return MiracastDisplay(
+          name: map['name'] as String? ?? 'Unknown',
+          description: map['description'] as String?,
+          isLiveVideo: map['isLiveVideo'] as bool? ?? false,
+          isEnabled: map['isEnabled'] as bool? ?? true,
+          isConnecting: map['isConnecting'] as bool? ?? false,
+          isSelected: map['isSelected'] as bool? ?? false,
+        );
+      }).toList();
+    } on PlatformException {
+      return [];
+    }
+  }
+
+  Future<bool> openMiracast() async {
+    try {
+      final result = await _channel.invokeMethod<bool>('openMiracast');
+      return result ?? false;
+    } on PlatformException {
+      return false;
+    }
+  }
+}
+
+class MiracastDisplay {
+  const MiracastDisplay({
+    required this.name,
+    this.description,
+    this.isLiveVideo = false,
+    this.isEnabled = true,
+    this.isConnecting = false,
+    this.isSelected = false,
+  });
+
+  final String name;
+  final String? description;
+  final bool isLiveVideo;
+  final bool isEnabled;
+  final bool isConnecting;
+  final bool isSelected;
 }

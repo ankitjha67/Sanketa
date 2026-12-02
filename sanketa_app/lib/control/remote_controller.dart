@@ -1541,7 +1541,8 @@ class RemoteController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  Future<void> castUri(String url, {String? title, String? mimeType}) async {
+  Future<void> castUri(String url,
+      {String? title, String? mimeType, bool live = false}) async {
     final caster = _caster;
     if (caster == null) {
       castSession = const core.CastSession(
@@ -1554,31 +1555,42 @@ class RemoteController extends ChangeNotifier {
     castSession = core.CastSession(
       phase: core.CastPhase.loading,
       fileName: title ?? url.split('/').last,
-      mimeType: mimeType ?? 'video/mp2t',
+      mimeType: mimeType,
     );
     notifyListeners();
     try {
       var castUrl = url;
 
-      // HLS ad filtering disabled — kept for future use.
-      // if (_isHlsUrl(url)) { ... }
+      if (live) {
+        final lanIp = await adapters.findLanIp(targetHost: _castTargetHost);
+        if (lanIp != null) {
+          _hlsAdProxy ??= adapters.HlsProxyServer();
+          if (!_hlsAdProxy!.isRunning) {
+            await _hlsAdProxy!.start(lanIp);
+          }
+          castUrl = _hlsAdProxy!.proxyUrl(url);
+        }
+      }
 
       final result = await caster.castUri(
         castUrl,
         mimeType: castSession.mimeType,
         title: castSession.fileName,
+        live: live,
       );
       if (_disposed) return;
       if (result.ok) {
         castSession = castSession.copyWith(phase: core.CastPhase.playing);
       } else {
+        await _hlsAdProxy?.stop();
         castSession = castSession.copyWith(
           phase: core.CastPhase.error,
-          error: 'Could not play the stream on the TV.',
+          error: result.error ?? 'Could not play the stream on the TV.',
         );
       }
     } on Object {
       if (_disposed) return;
+      await _hlsAdProxy?.stop();
       castSession = castSession.copyWith(
         phase: core.CastPhase.error,
         error: 'Playback error. Check the stream URL and TV connection.',
@@ -1630,6 +1642,7 @@ class RemoteController extends ChangeNotifier {
       await caster.castStop();
     }
     await _mediaServer.stop();
+    await _hlsAdProxy?.stop();
     castSession = core.CastSession.idle;
     if (!_disposed) notifyListeners();
   }

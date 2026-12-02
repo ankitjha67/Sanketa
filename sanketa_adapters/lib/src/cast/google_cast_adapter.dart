@@ -165,9 +165,10 @@ class GoogleCastAdapter implements MediaCaster {
       }
     }
 
+    final mt = mimeType?.toLowerCase();
     final isLive = live ||
-        mimeType == 'application/x-mpegurl' ||
-        mimeType == 'application/vnd.apple.mpegurl';
+        mt == 'application/x-mpegurl' ||
+        mt == 'application/vnd.apple.mpegurl';
 
     final media = <String, Object?>{
       'contentId': uri,

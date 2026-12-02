@@ -155,6 +155,7 @@ class DlnaAdapter extends ControlAdapter implements MediaCaster {
     String uri, {
     String? mimeType,
     String? title,
+    bool live = false,
   }) async {
     final meta = _didlMetadata(uri, mimeType, title);
     final r = await playUri(uri, metadata: meta);

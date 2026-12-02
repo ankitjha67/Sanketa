@@ -28,6 +28,7 @@ class AirPlayCaster implements MediaCaster {
     String uri, {
     String? mimeType,
     String? title,
+    bool live = false,
   }) async {
     try {
       final body = 'Content-Location: $uri\n'

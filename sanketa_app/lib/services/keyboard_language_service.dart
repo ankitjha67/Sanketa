@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 
 /// A keyboard layout definition for a single language/script.
@@ -25,11 +27,22 @@ class KeyboardLayout {
 
 /// Manages the active keyboard language and provides layout switching.
 class KeyboardLanguageService extends ChangeNotifier {
+  KeyboardLanguageService() {
+    _initFromDeviceLocale();
+  }
+
   int _activeIndex = 0;
 
   KeyboardLayout get active => layouts[_activeIndex];
   int get activeIndex => _activeIndex;
   String get activeCode => active.code;
+
+  void _initFromDeviceLocale() {
+    final locale = ui.PlatformDispatcher.instance.locale;
+    final langCode = locale.languageCode;
+    final i = layouts.indexWhere((l) => l.code == langCode);
+    if (i >= 0) _activeIndex = i;
+  }
 
   void select(int index) {
     if (index >= 0 && index < layouts.length && index != _activeIndex) {

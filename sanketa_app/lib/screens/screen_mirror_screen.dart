@@ -18,6 +18,14 @@ class _ScreenMirrorScreenState extends State<ScreenMirrorScreen> {
   bool _starting = false;
   String? _error;
   MirrorMode _mode = MirrorMode.ws;
+  List<MiracastDisplay> _displays = [];
+  bool _scanning = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scanDisplays();
+  }
 
   @override
   void dispose() {
@@ -49,6 +57,8 @@ class _ScreenMirrorScreenState extends State<ScreenMirrorScreen> {
             padding: const EdgeInsets.all(AppSpacing.lg),
             children: [
               _statusCard(),
+              const SizedBox(height: AppSpacing.md),
+              _miracastSection(),
               const SizedBox(height: AppSpacing.md),
               _modeSelector(),
               const SizedBox(height: AppSpacing.md),
@@ -277,6 +287,172 @@ class _ScreenMirrorScreenState extends State<ScreenMirrorScreen> {
           ],
         ),
       );
+
+  Widget _miracastSection() {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: panel(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.wifi_tethering, size: 18,
+                  color: hex(AppColors.primaryContainer)),
+              const SizedBox(width: AppSpacing.sm),
+              Text('Miracast Displays',
+                  style: gfont(AppType.bodyMd,
+                      color: hex(AppColors.onSurface),
+                      weight: FontWeight.w600)),
+              const Spacer(),
+              GestureDetector(
+                onTap: _scanning ? null : _scanDisplays,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: hex(AppColors.surfaceContainerLow),
+                    borderRadius: BorderRadius.circular(AppRadii.base),
+                  ),
+                  child: _scanning
+                      ? SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 1.5,
+                              valueColor: AlwaysStoppedAnimation(
+                                  hex(AppColors.primaryContainer))))
+                      : Text('Scan',
+                          style: gfont(AppType.bodySm,
+                              color: hex(AppColors.primaryContainer),
+                              size: 12,
+                              weight: FontWeight.w500)),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (_displays.isEmpty && !_scanning)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                'No wireless displays found on your network.',
+                style: gfont(AppType.bodySm,
+                    color: hex(AppColors.onSurfaceVariant), size: 12),
+              ),
+            ),
+          ..._displays.map((d) => Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: GestureDetector(
+                  onTap: () => _bridge.openMiracast(),
+                  child: Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: d.isSelected
+                          ? hex(AppColors.signalEmerald)
+                              .withValues(alpha: 0.1)
+                          : hex(AppColors.surfaceContainerLow),
+                      borderRadius:
+                          BorderRadius.circular(AppRadii.base),
+                      border: Border.all(
+                        color: d.isSelected
+                            ? hex(AppColors.signalEmerald)
+                                .withValues(alpha: 0.4)
+                            : hex(AppColors.outlineVariant)
+                                .withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          d.isLiveVideo
+                              ? Icons.tv
+                              : Icons.speaker_group,
+                          size: 20,
+                          color: hex(d.isSelected
+                              ? AppColors.signalEmerald
+                              : AppColors.onSurfaceVariant),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Text(d.name,
+                                  style: gfont(AppType.bodySm,
+                                      color: hex(
+                                          AppColors.onSurface),
+                                      weight: FontWeight.w500)),
+                              if (d.description != null)
+                                Text(d.description!,
+                                    style: gfont(AppType.bodySm,
+                                        color: hex(AppColors
+                                            .onSurfaceVariant),
+                                        size: 11)),
+                            ],
+                          ),
+                        ),
+                        if (d.isSelected)
+                          Icon(Icons.check_circle,
+                              size: 18,
+                              color: hex(AppColors.signalEmerald))
+                        else if (d.isConnecting)
+                          SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 1.5,
+                                valueColor: AlwaysStoppedAnimation(
+                                    hex(AppColors
+                                        .primaryContainer))),
+                          )
+                        else
+                          Icon(Icons.chevron_right,
+                              size: 18,
+                              color: hex(
+                                  AppColors.onSurfaceVariant)),
+                      ],
+                    ),
+                  ),
+                ),
+              )),
+          const SizedBox(height: AppSpacing.sm),
+          GestureDetector(
+            onTap: () => _bridge.openMiracast(),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: hex(AppColors.surfaceContainerLow),
+                borderRadius: BorderRadius.circular(AppRadii.base),
+                border: Border.all(
+                    color: hex(AppColors.outlineVariant)
+                        .withValues(alpha: 0.3)),
+              ),
+              child: Center(
+                child: Text('Open System Cast Settings',
+                    style: gfont(AppType.bodySm,
+                        color: hex(AppColors.primaryContainer),
+                        weight: FontWeight.w500)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _scanDisplays() async {
+    setState(() => _scanning = true);
+    final displays = await _bridge.discoverDisplays();
+    if (mounted) {
+      setState(() {
+        _displays = displays;
+        _scanning = false;
+      });
+    }
+  }
 
   Future<void> _start() async {
     final c = RemoteScope.of(context);

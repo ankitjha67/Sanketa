@@ -19,7 +19,8 @@ class CastResult {
 /// Any adapter that can push a media URI to its target implements this.
 abstract interface class MediaCaster {
   /// Send a media URL to the renderer and begin playback.
-  Future<CastResult> castUri(String uri, {String? mimeType, String? title});
+  Future<CastResult> castUri(String uri,
+      {String? mimeType, String? title, bool live = false});
 
   /// Pause the current cast session.
   Future<CastResult> castPause();

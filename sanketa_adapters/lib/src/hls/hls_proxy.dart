@@ -22,7 +22,7 @@ class HlsProxyServer {
   HlsProxyServer();
 
   HttpServer? _server;
-  final _client = HttpClient();
+  HttpClient _client = HttpClient();
   final _filter = const core.HlsFilter();
   String _token = '';
   String _lanIp = '';
@@ -33,6 +33,7 @@ class HlsProxyServer {
   /// Start the proxy. Returns the base URL prefix that includes the token.
   Future<String> start(String lanIp) async {
     await stop();
+    _client = HttpClient();
     _lanIp = lanIp;
     _token = _generateToken();
     _server = await HttpServer.bind(InternetAddress.anyIPv4, 0);
@@ -77,6 +78,7 @@ class HlsProxyServer {
 
       final uri = Uri.parse(urlParam);
       final proxyReq = await _client.getUrl(uri);
+      proxyReq.headers.set('User-Agent', 'Mozilla/5.0');
       final proxyResp = await proxyReq.close();
 
       request.response.statusCode = proxyResp.statusCode;
@@ -125,11 +127,7 @@ class HlsProxyServer {
         continue;
       }
       final resolved = baseUri.resolve(line);
-      if (line.endsWith('.m3u8') || line.contains('.m3u8?')) {
-        output.add(proxyUrl(resolved.toString()));
-      } else {
-        output.add(resolved.toString());
-      }
+      output.add(proxyUrl(resolved.toString()));
     }
     return output.join('\n');
   }
