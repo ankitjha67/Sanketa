@@ -60,7 +60,7 @@ class TvStatsService extends ChangeNotifier {
         _connected = false;
         _error = _adb!.isAuthWaiting
             ? 'Approve "Allow USB debugging?" on the TV, then retry.'
-            : 'Could not connect via ADB. Enable ADB over WiFi on the TV.';
+            : 'Could not connect via ADB. Enable ADB Debugging in Developer Options. Some TVs bundle wireless ADB under USB Debugging.';
         return;
       }
       _connected = true;
@@ -70,7 +70,7 @@ class TvStatsService extends ChangeNotifier {
           const Duration(seconds: 5), (_) => _pollIfAlive());
     } on Object catch (e) {
       _connected = false;
-      _error = 'Could not connect via ADB. Enable ADB over WiFi on the TV.';
+      _error = 'Could not connect via ADB. Enable ADB Debugging in Developer Options. Some TVs bundle wireless ADB under USB Debugging.';
       assert(() { debugPrint('[TvStats] connect error: $e'); return true; }());
     } finally {
       if (!_disposed) {

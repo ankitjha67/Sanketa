@@ -63,7 +63,7 @@ class _AppLauncherScreenState extends State<AppLauncherScreen> {
       if (!ok) {
         setState(() {
           _loading = false;
-          _error = 'Could not connect via ADB. Enable ADB over WiFi.';
+          _error = 'Could not connect via ADB. Enable ADB Debugging in Developer Options. Some TVs bundle wireless ADB under USB Debugging.';
         });
         return;
       }

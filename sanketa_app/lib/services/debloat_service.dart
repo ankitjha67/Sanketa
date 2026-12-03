@@ -97,9 +97,10 @@ class DebloatService extends ChangeNotifier {
     } on Object catch (e) {
       _connected = false;
       _connectionError =
-          'Could not connect via ADB. Make sure ADB over WiFi is enabled on the TV.\n'
+          'Could not connect via ADB. Make sure ADB Debugging is enabled on the TV.\n'
           'On Android TV: Settings > Device Preferences > About > Build (tap 7 times) > '
-          'Developer Options > ADB Debugging > ON > ADB over Network.';
+          'Developer Options > ADB Debugging > ON.\n'
+          'Some TVs don\'t have a separate wireless ADB toggle — enabling USB Debugging alone is enough.';
       assert(() { debugPrint('[Debloat] ADB connect error: $e'); return true; }());
     } finally {
       if (!_disposed) {

@@ -184,7 +184,9 @@ class _DebloatScreenState extends State<DebloatScreen> {
             _service.connectionError ??
                 'Connect to an Android TV first, then enable ADB over WiFi.\n\n'
                     'Settings > Device Preferences > About > Build (tap 7x) > '
-                    'Developer Options > ADB Debugging ON',
+                    'Developer Options > ADB Debugging ON\n\n'
+                    'Tip: Some TVs don\'t have a separate "Wireless ADB" toggle. '
+                    'Enabling USB Debugging or ADB Debugging alone is enough.',
             textAlign: TextAlign.center,
             style: gfont(AppType.bodySm,
                 color: hex(AppColors.onSurfaceVariant), size: 13),
