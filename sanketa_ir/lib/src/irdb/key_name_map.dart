@@ -194,10 +194,10 @@ const _map = <String, Key>{
   'tools': Key.options,
   'apps': Key.home,
   'tv': Key.input,
-  'sound_mode': Key.audioTrack,
-  'picture_mode': Key.options,
-  'sound mode': Key.audioTrack,
-  'picture mode': Key.options,
+  'sound_mode': Key.soundMode,
+  'picture_mode': Key.pictureMode,
+  'sound mode': Key.soundMode,
+  'picture mode': Key.pictureMode,
 
   // AC / climate buttons (raw-IR per-button remotes)
   'mode': Key.acMode,

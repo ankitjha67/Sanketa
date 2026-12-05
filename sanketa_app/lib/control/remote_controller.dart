@@ -185,6 +185,21 @@ class RemoteController extends ChangeNotifier {
   bool irHardwareChecked = false;
   bool get isIrDevice => _adapter is ir.IrControlAdapter;
 
+  Future<core.CommandResult> sendAcKey(IrDeviceEntry entry, core.Key key) async {
+    try {
+      final codeset = await irService.loadCodeset(entry);
+      final command = codeset.keys[key];
+      if (command == null) {
+        return core.CommandResult.failure('Key not supported by this codeset');
+      }
+      final signal = const ir.IrCodec().encode(command);
+      await _irTransmitter.transmit(signal);
+      return const core.CommandResult.success();
+    } on Object catch (e) {
+      return core.CommandResult.failure('$e');
+    }
+  }
+
   Future<void> refreshIrHardware() async {
     try {
       await _irTransmitter.init();

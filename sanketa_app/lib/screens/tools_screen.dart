@@ -70,6 +70,7 @@ import 'tv_network_share_screen.dart';
 import 'watch_party_screen.dart';
 import 'stream_radar_screen.dart';
 
+
 // ── Voice & Text ──
 import 'voice_screen.dart';
 import 'voice_commands_screen.dart';
@@ -124,6 +125,7 @@ import 'cec_devices_screen.dart';
 import 'smart_home_hub_screen.dart';
 import 'ambient_light_screen.dart';
 import 'hdmi_manager_screen.dart';
+import 'ac_remote_screen.dart';
 
 // ── Personalize ──
 import 'remote_themes_screen.dart';
@@ -949,6 +951,13 @@ class _ToolsScreenState extends State<ToolsScreen> {
               subtitle: 'IoT device control',
               color: AppColors.tertiary,
               onTap: () => _push(context, const SmartHomeHubScreen()),
+            ),
+            _ToolCard(
+              icon: Icons.ac_unit,
+              title: 'AC Remote',
+              subtitle: 'IR air conditioner',
+              color: AppColors.beamCyan,
+              onTap: () => _push(context, const AcRemoteScreen()),
             ),
             _ToolCard(
               icon: Icons.light_mode,

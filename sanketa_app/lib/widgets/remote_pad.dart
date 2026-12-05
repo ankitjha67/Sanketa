@@ -25,6 +25,10 @@ class RemotePad extends StatelessWidget {
         _dpad(c),
         const SizedBox(height: AppSpacing.md),
         _functions(c),
+        if (c.caps.supports(core.Key.pictureMode) || c.caps.supports(core.Key.soundMode)) ...[
+          const SizedBox(height: AppSpacing.md),
+          _modeButtons(c),
+        ],
         const SizedBox(height: AppSpacing.md),
         _rockers(c),
         HonestyBanner(
@@ -233,6 +237,21 @@ class RemotePad extends StatelessWidget {
             ),
           ),
         ),
+      );
+
+  Widget _modeButtons(RemoteController c) => Row(
+        children: [
+          if (c.caps.supports(core.Key.pictureMode))
+            Expanded(
+              child: _funcButton(Icons.photo_filter, 'Picture', () => c.key(core.Key.pictureMode)),
+            ),
+          if (c.caps.supports(core.Key.pictureMode) && c.caps.supports(core.Key.soundMode))
+            const SizedBox(width: AppSpacing.sm),
+          if (c.caps.supports(core.Key.soundMode))
+            Expanded(
+              child: _funcButton(Icons.equalizer, 'Sound', () => c.key(core.Key.soundMode)),
+            ),
+        ],
       );
 
   Widget _rockers(RemoteController c) {

@@ -78,6 +78,10 @@ enum Key {
   backspace,
   enter,
 
+  // TV picture / sound presets (IR discrete-cycle or platform-native)
+  pictureMode,
+  soundMode,
+
   // AC / climate (raw-IR per-button, not full-state AcEncoder)
   acMode,
   acSwing,
