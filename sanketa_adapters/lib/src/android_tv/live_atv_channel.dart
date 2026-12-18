@@ -35,6 +35,7 @@ class LiveAtvChannel implements AtvChannel {
     required this.certPem,
     required this.keyPem,
     this.port = 6466,
+    this.clientName = 'Sanketa',
     this.certVerifier,
   });
 
@@ -42,6 +43,7 @@ class LiveAtvChannel implements AtvChannel {
   final String certPem;
   final String keyPem;
   final int port;
+  final String clientName;
   final bool Function(X509Certificate cert)? certVerifier;
 
   SecureSocket? _socket;
@@ -168,8 +170,8 @@ class LiveAtvChannel implements AtvChannel {
     _activeFeatures = _wantedFeatures & tvFeatures;
     _log('TV features=$tvFeatures, negotiated=$_activeFeatures');
     final deviceInfo = ProtoWriter()
-      ..writeString(1, 'Sanketa')
-      ..writeString(2, 'Sanketa')
+      ..writeString(1, clientName)
+      ..writeString(2, clientName)
       ..writeUint(3, 1)
       ..writeString(4, '1.0.0')
       ..writeUint(5, 2)

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Sanketa Caster</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #333;
+    --text: #e8e8e8;
+    --text2: #999;
+    --accent: #7c5cff;
+    --accent-hover: #9178ff;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 520px;
+    overflow: hidden;
+  }
+
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 2px; }
+  .subtitle {
+    color: var(--text2);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn { flex-shrink: 0; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-icon {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    font-size: 20px;
+    border-radius: 50%;
+  }
+
+  input[type="text"], input[type="url"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 16px;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  input:focus { border-color: var(--accent); }
+
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > input, .row > select { flex: 1; min-width: 0; }
+
+  .device-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .device-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+    touch-action: manipulation;
+  }
+  .device-item:active { background: var(--border); }
+  .device-name { font-weight: 500; font-size: 15px; }
+  .device-info { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  .connected-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(34, 197, 94, 0.15);
+    color: var(--success);
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .connected-badge::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: var(--success);
+    border-radius: 50%;
+  }
+
+  .file-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 56px;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--text2);
+    font-size: 15px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .file-btn:active, .file-btn.drag-over {
+    border-color: var(--accent);
+    background: rgba(124, 92, 255, 0.05);
+  }
+  .file-btn .icon { font-size: 24px; }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .now-playing {
+    text-align: center;
+    padding: 8px 0 4px;
+  }
+  .now-playing .title {
+    font-weight: 600;
+    font-size: 16px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .now-playing .state {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+  }
+
+  .volume-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--text2);
+  }
+  .volume-row .btn { min-height: 40px; padding: 8px 16px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    opacity: 0;
+    transition: transform 0.3s, opacity 0.3s;
+    z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.error { border-color: var(--danger); color: var(--danger); }
+
+  .spinner {
+    display: inline-block;
+    width: 16px; height: 16px;
+    border: 2px solid var(--text2);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hidden { display: none !important; }
+  #fileInput { display: none; }
+
+  .live-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text2);
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .live-label input { width: 18px; height: 18px; accent-color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <h1>Sanketa Caster</h1>
+  <p class="subtitle">Cast from any device to your TV</p>
+
+  <!-- Device Connection -->
+  <div class="card">
+    <div class="card-title">Device</div>
+    <div id="deviceSection">
+      <div class="row">
+        <input type="text" id="hostInput" inputmode="decimal" placeholder="TV IP (e.g. 192.168.29.12)" value="192.168.29.12">
+        <button class="btn btn-primary" onclick="connectDirect()">Connect</button>
+      </div>
+      <div style="text-align:center;color:var(--text2);font-size:13px;margin:10px 0 8px">or</div>
+      <button class="btn btn-secondary" style="width:100%" onclick="discoverDevices()" id="discoverBtn">
+        Scan for devices
+      </button>
+      <div id="deviceList" class="device-list hidden"></div>
+    </div>
+    <div id="connectedSection" class="hidden">
+      <div class="row" style="justify-content:space-between">
+        <span class="connected-badge" id="connectedName">TV</span>
+        <button class="btn btn-secondary" onclick="disconnect()">Disconnect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cast URL -->
+  <div class="card">
+    <div class="card-title">Cast a URL</div>
+    <div class="row">
+      <input type="url" id="urlInput" inputmode="url" placeholder="https://... or IPTV stream URL">
+      <button class="btn btn-primary" onclick="castUrl()">Cast</button>
+    </div>
+    <label class="live-label">
+      <input type="checkbox" id="liveCheck"> Live stream (IPTV)
+    </label>
+  </div>
+
+  <!-- Cast File -->
+  <div class="card">
+    <div class="card-title">Cast a File</div>
+    <button class="file-btn" id="dropZone" onclick="document.getElementById('fileInput').click()">
+      <span class="icon">&#128193;</span>
+      <span id="fileLabel">Tap to pick a file</span>
+    </button>
+    <input type="file" id="fileInput" accept="video/*,audio/*,image/*">
+  </div>
+
+  <!-- Screen Mirror -->
+  <div class="card">
+    <div class="card-title">Screen Mirror</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:12px">
+      Cast your entire screen to the TV. Works in any browser mode including incognito.
+    </p>
+    <div class="row" style="gap:12px">
+      <select id="qualitySelect" style="flex:1;min-height:44px;padding:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:15px;-webkit-appearance:none">
+        <option value="low">Low (faster)</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High (sharper)</option>
+      </select>
+      <button class="btn btn-primary" id="mirrorBtn" onclick="toggleMirror()">Mirror</button>
+    </div>
+    <div id="mirrorStatus" class="hidden" style="margin-top:10px;text-align:center;font-size:13px;color:var(--success)">
+      Mirroring your screen...
+    </div>
+  </div>
+
+  <!-- Now Playing & Controls -->
+  <div class="card" id="playerCard">
+    <div class="card-title">Now Playing</div>
+    <div class="now-playing">
+      <div class="title" id="npTitle">—</div>
+      <div class="state" id="npState">Idle</div>
+    </div>
+    <div class="controls">
+      <button class="btn btn-secondary btn-icon" onclick="api('stop')" title="Stop">&#9632;</button>
+      <button class="btn btn-primary btn-icon" style="width:56px;height:56px;font-size:24px" onclick="togglePlay()" id="playBtn" title="Play/Pause">&#9654;</button>
+      <button class="btn btn-secondary btn-icon" onclick="api('mute')" title="Mute" id="muteBtn">&#128263;</button>
+    </div>
+    <div class="volume-row">
+      <button class="btn btn-secondary" onclick="api('volume/down')">Vol −</button>
+      <span id="volumeLabel">—</span>
+      <button class="btn btn-secondary" onclick="api('volume/up')">Vol +</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let connected = false;
+let playerState = 'IDLE';
+let pollTimer = null;
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+if (isMobile) {
+  document.getElementById('fileLabel').textContent = 'Tap to pick a video, photo, or audio';
+}
+
+async function api(endpoint, opts = {}) {
+  const method = opts.method || 'POST';
+  const headers = {};
+  let body = opts.body;
+  if (opts.json) {
+    headers['Content-Type'] = 'application/json';
+    body = JSON.stringify(opts.json);
+  }
+  try {
+    const r = await fetch('/api/' + endpoint, { method, headers, body });
+    const data = await r.json();
+    if (data.error) { toast(data.error, true); return null; }
+    return data;
+  } catch (e) {
+    toast('Connection failed', true);
+    return null;
+  }
+}
+
+function toast(msg, isError = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.className = 'toast', 3000);
+}
+
+function setConnected(name) {
+  connected = true;
+  document.getElementById('deviceSection').classList.add('hidden');
+  document.getElementById('connectedSection').classList.remove('hidden');
+  document.getElementById('connectedName').textContent = name;
+  startPolling();
+}
+
+function setDisconnected() {
+  connected = false;
+  document.getElementById('deviceSection').classList.remove('hidden');
+  document.getElementById('connectedSection').classList.add('hidden');
+  stopPolling();
+}
+
+async function connectDirect() {
+  const host = document.getElementById('hostInput').value.trim();
+  if (!host) return toast('Enter an IP address', true);
+  toast('Connecting...');
+  const data = await api('connect', { json: { host } });
+  if (data?.ok) {
+    setConnected(data.status?.device || host);
+    toast('Connected to ' + (data.status?.device || host));
+  }
+}
+
+async function discoverDevices() {
+  const btn = document.getElementById('discoverBtn');
+  btn.innerHTML = '<span class="spinner"></span> Scanning...';
+  btn.disabled = true;
+  const data = await api('discover');
+  btn.innerHTML = 'Scan for devices';
+  btn.disabled = false;
+  if (!data?.devices?.length) { toast('No Cast devices found', true); return; }
+
+  const list = document.getElementById('deviceList');
+  list.innerHTML = '';
+  list.classList.remove('hidden');
+  for (const d of data.devices) {
+    const el = document.createElement('div');
+    el.className = 'device-item';
+    el.innerHTML = '<div><div class="device-name">' + esc(d.name) + '</div>' +
+      '<div class="device-info">' + esc(d.host) + ' · ' + esc(d.model || 'Cast') + '</div></div>';
+    el.onclick = () => { document.getElementById('hostInput').value = d.host; connectDirect(); };
+    list.appendChild(el);
+  }
+}
+
+async function disconnect() {
+  await api('disconnect');
+  setDisconnected();
+  toast('Disconnected');
+}
+
+async function castUrl() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) return toast('Enter a URL', true);
+  if (!connected) return toast('Connect to a device first', true);
+  const live = document.getElementById('liveCheck').checked;
+  const data = await api('cast/url', { json: { url, live, title: 'Sanketa Cast' } });
+  if (data?.ok) toast('Casting URL');
+}
+
+async function castFile(file) {
+  if (!connected) return toast('Connect to a device first', true);
+  const form = new FormData();
+  form.append('file', file);
+  form.append('title', file.name);
+  toast('Uploading and casting...');
+  const data = await api('cast/file', { body: form });
+  if (data?.ok) toast('Casting ' + data.filename);
+}
+
+async function togglePlay() {
+  if (playerState === 'PLAYING') await api('pause');
+  else await api('resume');
+}
+
+let mirroring = false;
+
+async function toggleMirror() {
+  if (!connected) return toast('Connect to a device first', true);
+
+  const btn = document.getElementById('mirrorBtn');
+  const status = document.getElementById('mirrorStatus');
+
+  if (mirroring) {
+    btn.disabled = true;
+    await api('cast/screen/stop');
+    mirroring = false;
+    btn.textContent = 'Mirror';
+    btn.disabled = false;
+    status.classList.add('hidden');
+    toast('Screen mirroring stopped');
+  } else {
+    const quality = document.getElementById('qualitySelect').value;
+    btn.innerHTML = '<span class="spinner"></span>';
+    btn.disabled = true;
+    const data = await api('cast/screen', { json: { quality, fps: 30 } });
+    btn.disabled = false;
+    if (data?.ok) {
+      mirroring = true;
+      btn.textContent = 'Stop';
+      status.classList.remove('hidden');
+      toast('Screen mirroring started');
+    } else {
+      btn.textContent = 'Mirror';
+    }
+  }
+}
+
+function startPolling() {
+  stopPolling();
+  pollStatus();
+  pollTimer = setInterval(pollStatus, 3000);
+}
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+async function pollStatus() {
+  const data = await api('status', { method: 'GET' });
+  if (!data || data.error) return;
+  playerState = data.player_state || 'IDLE';
+  document.getElementById('npTitle').textContent = data.title || '—';
+  document.getElementById('npState').textContent = playerState;
+  document.getElementById('volumeLabel').textContent = data.muted ? 'Muted' : data.volume + '%';
+  document.getElementById('playBtn').innerHTML = playerState === 'PLAYING' ? '&#10074;&#10074;' : '&#9654;';
+  document.getElementById('muteBtn').innerHTML = data.muted ? '&#128264;' : '&#128263;';
+}
+
+// File picker — works on mobile and desktop
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) castFile(file);
+});
+
+fileInput.addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (file) castFile(file);
+  fileInput.value = '';
+});
+
+document.getElementById('urlInput').addEventListener('keydown', e => { if (e.key === 'Enter') castUrl(); });
+document.getElementById('hostInput').addEventListener('keydown', e => { if (e.key === 'Enter') connectDirect(); });
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+</script>
+</body>
+</html>

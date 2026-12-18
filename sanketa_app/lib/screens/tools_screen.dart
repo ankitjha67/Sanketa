@@ -69,6 +69,7 @@ import 'media_server_screen.dart';
 import 'tv_network_share_screen.dart';
 import 'watch_party_screen.dart';
 import 'stream_radar_screen.dart';
+import 'iptv_screen.dart';
 
 
 // ── Voice & Text ──
@@ -616,6 +617,13 @@ class _ToolsScreenState extends State<ToolsScreen> {
               subtitle: 'New content alerts',
               color: AppColors.tertiary,
               onTap: () => _push(context, const StreamRadarScreen()),
+            ),
+            _ToolCard(
+              icon: Icons.live_tv_rounded,
+              title: 'IPTV',
+              subtitle: 'Live TV streaming',
+              color: AppColors.error,
+              onTap: () => _push(context, const IptvScreen()),
             ),
           ],
         ),

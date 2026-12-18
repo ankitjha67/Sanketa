@@ -609,6 +609,7 @@ class RemoteController extends ChangeNotifier {
           host: host,
           certPem: cert.certPem,
           keyPem: cert.keyPem,
+          clientName: preferences.clientName,
         );
         _liveAtvChannel = ch;
         return adapters.AndroidTvAdapter(channel: ch);
@@ -618,6 +619,7 @@ class RemoteController extends ChangeNotifier {
           host: host,
           certPem: cert.certPem,
           keyPem: cert.keyPem,
+          clientName: preferences.clientName,
         );
         _liveAtvChannel = ch;
         return adapters.FireTvAdapter(channel: ch);
@@ -659,6 +661,7 @@ class RemoteController extends ChangeNotifier {
             host: host,
             certPem: cert.certPem,
             keyPem: cert.keyPem,
+            clientName: preferences.clientName,
           );
           _liveAtvChannel = ch;
           return adapters.AndroidTvAdapter(channel: ch);
@@ -675,6 +678,7 @@ class RemoteController extends ChangeNotifier {
           host: host,
           certPem: cert.certPem,
           keyPem: cert.keyPem,
+          clientName: preferences.clientName,
         );
         _liveAtvChannel = ch;
         return adapters.AndroidTvAdapter(channel: ch);
@@ -689,6 +693,7 @@ class RemoteController extends ChangeNotifier {
         host: host,
         certPem: cert.certPem,
         keyPem: cert.keyPem,
+        clientName: preferences.clientName,
         onDisconnect: _onAtvrsDisconnect,
       );
 
