@@ -1123,7 +1123,7 @@ class SettingsScreen extends StatelessWidget {
       case 'tizen':
         return 'Samsung Tizen WebSocket';
       case 'fire_tv':
-        return 'Fire TV (ATVRS)';
+        return 'Fire TV (ATVRS + Amazon)';
       case 'vizio':
         return 'Vizio SmartCast API';
       case 'dlna':

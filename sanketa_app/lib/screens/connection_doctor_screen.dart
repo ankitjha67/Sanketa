@@ -183,8 +183,9 @@ class _ConnectionDoctorScreenState extends State<ConnectionDoctorScreen> {
   List<int> _portsForAdapter(String adapterId) {
     switch (adapterId) {
       case 'android_tv':
-      case 'fire_tv':
         return [6466, 6467];
+      case 'fire_tv':
+        return [6466, 6467, 8080];
       case 'bravia':
         return [20060, 6466];
       case 'roku':

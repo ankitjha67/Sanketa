@@ -622,7 +622,11 @@ class RemoteController extends ChangeNotifier {
           clientName: preferences.clientName,
         );
         _liveAtvChannel = ch;
-        return adapters.FireTvAdapter(channel: ch);
+        return adapters.FireTvAdapter(
+          channel: ch,
+          host: host,
+          clientName: preferences.clientName,
+        );
       case 'philips':
         return adapters.PhilipsAdapter(host: host);
       case 'panasonic':
